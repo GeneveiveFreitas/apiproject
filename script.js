@@ -5,7 +5,105 @@ const imagePreviewFrame = document.getElementById('ImagePreviewFrame');
 const button = document.getElementById('Button');
 const result = document.getElementById('Result');
 const colorOverlay = document.getElementById('colorOverlay');
+const addFolderButton = document.getElementById('AddFolderButton');
+const folderList = document.getElementById('FolderList');
 let previewUrl;
+let savedFolders = [];
+let folderError = '';
+
+function renderFolders() {
+  folderList.replaceChildren();
+
+  if (folderError) {
+    const errorMessage = document.createElement('p');
+    errorMessage.className = 'folder-empty';
+    errorMessage.textContent = folderError;
+    folderList.append(errorMessage);
+    return;
+  }
+
+  if (savedFolders.length === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'folder-empty';
+    emptyMessage.textContent = 'No custom folders yet.';
+    folderList.append(emptyMessage);
+    return;
+  }
+
+  savedFolders.forEach(folder => {
+    const folderCard = document.createElement('div');
+    const folderIcon = document.createElement('span');
+    const nameLabel = document.createElement('span');
+
+    folderCard.className = 'folder-card';
+    folderIcon.className = 'folder-icon';
+    folderIcon.setAttribute('aria-hidden', 'true');
+    folderIcon.textContent = '▰';
+    nameLabel.className = 'folder-name';
+    nameLabel.textContent = folder.name;
+    folderCard.append(folderIcon, nameLabel);
+    folderList.append(folderCard);
+  });
+}
+
+async function loadFolders() {
+  savedFolders = [];
+  folderError = '';
+  renderFolders();
+
+  try {
+    const response = await fetch('/api/folders');
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'Unable to load folders.');
+    }
+
+    savedFolders = data.folders;
+    renderFolders();
+  } catch (error) {
+    folderError = error instanceof Error
+      ? error.message
+      : 'Unable to load folders.';
+    renderFolders();
+  }
+}
+
+addFolderButton.addEventListener('click', async () => {
+  const folderName = window.prompt('Folder name');
+  if (!folderName) return;
+
+  const trimmedName = folderName.trim();
+  if (!trimmedName) {
+    folderError = 'Folder name cannot be empty.';
+    renderFolders();
+    return;
+  }
+
+  addFolderButton.disabled = true;
+  folderError = '';
+  try {
+    const response = await fetch('/api/folders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: trimmedName })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'Unable to create folder.');
+    }
+
+    await loadFolders();
+  } catch (error) {
+    folderError = error instanceof Error
+      ? error.message
+      : 'Unable to create folder.';
+    renderFolders();
+  } finally {
+    addFolderButton.disabled = false;
+  }
+});
+
+loadFolders();
 
 fileInput.addEventListener('change', () => {
   if (previewUrl) {
