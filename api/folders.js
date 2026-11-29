@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     }
 
     const db = await getDatabase();
-    const folders = db.collection('customFolder');
+    const folders = db.collection('customFolders');
 
     if (req.method === 'GET') {
       const savedFolders = await folders
