@@ -19,7 +19,19 @@
             </div>
             <button type="button" id="Button" hidden>Find Colors</button>
         </div>
-        <pre id="Result" role="status" aria-live="polite"></pre>
+        <div id="PaletteOutput" class="palette-output" hidden>
+            <pre id="Result" role="status" aria-live="polite"></pre>
+            <form id="PaletteSaveForm" class="palette-save" hidden>
+                <label for="PaletteFolderSelect">Save this palette to</label>
+                <div class="palette-save-controls">
+                    <select id="PaletteFolderSelect" required>
+                        <option value="">Choose a custom folder</option>
+                    </select>
+                    <button id="SavePaletteButton" type="submit">Save palette</button>
+                </div>
+                <p id="PaletteSaveStatus" role="status" aria-live="polite"></p>
+            </form>
+        </div>
     </div>
 
     <section class="folder-section" aria-labelledby="folderHeading">
@@ -31,7 +43,30 @@
             </button>
         </div>
         <div id="FolderList" class="folder-list"></div>
+        <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
+            <div class="folder-palette-heading">
+                <h3 id="FolderPaletteHeading"></h3>
+                <button type="button" id="CloseFolderPaletteButton">Close</button>
+            </div>
+            <div id="SavedPaletteList" class="saved-palette-list"></div>
+        </section>
     </section>
+
+    <dialog id="FolderDialog" class="folder-dialog" aria-labelledby="FolderDialogHeading">
+        <form id="FolderForm">
+            <h2 id="FolderDialogHeading">Create a custom folder</h2>
+            <label for="FolderNameInput">Folder name</label>
+            <input id="FolderNameInput" name="name" type="text" maxlength="100" required>
+            <label for="FolderThumbnailInput">Custom thumbnail (optional)</label>
+            <input id="FolderThumbnailInput" name="thumbnail" type="file" accept="image/png,image/jpeg,image/webp">
+            <img id="FolderThumbnailPreview" class="folder-thumbnail-preview" alt="Thumbnail preview" hidden>
+            <p id="FolderFormStatus" role="status" aria-live="polite"></p>
+            <div class="folder-form-actions">
+                <button type="button" id="CancelFolderButton">Cancel</button>
+                <button type="submit" id="CreateFolderButton">Create folder</button>
+            </div>
+        </form>
+    </dialog>
 
     <div id="colorOverlay" class="overlay">
   <div class="overlay-content">

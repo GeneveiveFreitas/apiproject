@@ -114,6 +114,61 @@ h1 {
   box-sizing: border-box;
 }
 
+.palette-output {
+  flex: 0 1 232px;
+  min-width: 0;
+}
+
+.palette-save {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.palette-save label {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.palette-save-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.palette-save-controls select {
+  min-width: 0;
+  flex: 1 1 120px;
+  border: 1px solid #cbd6dc;
+  border-radius: 8px;
+  padding: 9px;
+}
+
+.palette-save-controls button,
+.view-folder-button,
+.folder-palette-heading button {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: #70c8ff;
+  color: white;
+  cursor: pointer;
+}
+
+#PaletteSaveStatus {
+  min-height: 1em;
+  margin: 0;
+  color: #43535d;
+  font-size: 13px;
+}
+
+#PaletteOutput[hidden],
+#PaletteSaveForm[hidden],
+#FolderPaletteView[hidden] {
+  display: none;
+}
+
 .folder-section {
   width: min(100% - 32px, 900px);
   margin: 32px auto 48px;
@@ -151,6 +206,84 @@ h1 {
   line-height: 16px;
 }
 
+.folder-dialog {
+  width: min(440px, calc(100% - 32px));
+  box-sizing: border-box;
+  border: none;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+}
+
+.folder-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+#FolderForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#FolderForm h2 {
+  margin: 0 0 8px;
+}
+
+#FolderForm label {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#FolderForm input[type="text"],
+#FolderForm input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+#FolderForm input[type="text"] {
+  border: 1px solid #cbd6dc;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.folder-thumbnail-preview {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid #dfe6ea;
+  border-radius: 10px;
+}
+
+.folder-thumbnail-preview[hidden] {
+  display: none;
+}
+
+#FolderFormStatus {
+  min-height: 1em;
+  margin: 0;
+  color: #43535d;
+  font-size: 13px;
+}
+
+.folder-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.folder-form-actions button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+#CreateFolderButton {
+  background: #70c8ff;
+  color: white;
+}
+
 .folder-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -159,14 +292,21 @@ h1 {
 
 .folder-card {
   display: flex;
-  align-items: center;
-  min-height: 72px;
+  flex-direction: column;
   box-sizing: border-box;
-  gap: 12px;
+  align-items: stretch;
+  gap: 10px;
   border: 1px solid #dfe6ea;
   border-radius: 12px;
   padding: 12px;
   background: white;
+}
+
+.folder-card-top {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 12px;
 }
 
 .folder-icon {
@@ -181,6 +321,14 @@ h1 {
   font-size: 24px;
 }
 
+.folder-thumbnail {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
 .folder-name {
   min-width: 0;
   font-weight: bold;
@@ -192,6 +340,66 @@ h1 {
   margin: 0;
   color: #71808a;
   font-size: 14px;
+}
+
+.folder-palette-view {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid #dfe6ea;
+  border-radius: 12px;
+  background: #fbfdff;
+}
+
+.folder-palette-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.folder-palette-heading h3 {
+  margin: 0;
+}
+
+.saved-palette-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.saved-palette-card {
+  min-width: 0;
+  border: 1px solid #dfe6ea;
+  border-radius: 10px;
+  padding: 12px;
+  background: white;
+}
+
+.saved-palette-date {
+  margin: 0 0 10px;
+  color: #52616a;
+  font-size: 13px;
+}
+
+.saved-palette-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.saved-palette-color {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.saved-palette-swatch {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #d0d7dc;
+  border-radius: 5px;
 }
 
 .image-controls {
@@ -312,6 +520,11 @@ button:hover {
 
   .image-controls {
     width: 100%;
+  }
+
+  .palette-output {
+    width: 100%;
+    flex-basis: auto;
   }
 
   #Result {

@@ -1,5 +1,25 @@
 import { getDatabase } from '../lib/mongodb.js';
 
+function isValidThumbnail(thumbnail) {
+  const prefix = 'data:image/jpeg;base64,';
+  if (
+    typeof thumbnail !== 'string' ||
+    thumbnail.length > 140000 ||
+    !thumbnail.startsWith(prefix)
+  ) {
+    return false;
+  }
+
+  const encodedImage = thumbnail.slice(prefix.length);
+  if (encodedImage.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encodedImage)) {
+    return false;
+  }
+
+  const padding = encodedImage.endsWith('==') ? 2 : encodedImage.endsWith('=') ? 1 : 0;
+  const imageSize = Math.floor(encodedImage.length * 3 / 4) - padding;
+  return imageSize <= 100 * 1024;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');
@@ -14,21 +34,39 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Folder name must be between 1 and 100 characters.' });
     }
 
+    const thumbnail = req.method === 'POST' ? req.body?.thumbnail : null;
+    if (req.method === 'POST' && thumbnail != null && !isValidThumbnail(thumbnail)) {
+      return res.status(400).json({ error: 'Thumbnail must be a JPEG image no larger than 100 KB.' });
+    }
+
     const db = await getDatabase();
     const folders = db.collection('customFolders');
 
     if (req.method === 'GET') {
       const savedFolders = await folders
-        .find({}, { projection: { _id: 0, name: 1 } })
+        .find({}, { projection: { name: 1, thumbnail: 1 } })
         .sort({ createdAt: 1 })
         .toArray();
 
-      return res.status(200).json({ folders: savedFolders });
+      return res.status(200).json({
+        folders: savedFolders.map(folder => ({
+          id: folder._id.toString(),
+          name: folder.name,
+          thumbnail: folder.thumbnail || null
+        }))
+      });
+    }
+
+    const update = {
+      $setOnInsert: { name, nameKey: name.toLowerCase(), createdAt: new Date() }
+    };
+    if (thumbnail) {
+      update.$set = { thumbnail };
     }
 
     const result = await folders.updateOne(
       { nameKey: name.toLowerCase() },
-      { $setOnInsert: { name, nameKey: name.toLowerCase(), createdAt: new Date() } },
+      update,
       { upsert: true }
     );
 
