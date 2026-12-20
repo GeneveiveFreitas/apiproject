@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorLife | Color Tester</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="ColorLife home">ColorLife</a>
+            <div class="nav-links">
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="image-converter.html">Image Color Picker</a>
+                <a class="nav-link" href="color-tester.html" aria-current="page">Color Tester</a>
+            </div>
+            <button id="LoginButton" class="login-button" type="button">Log in</button>
+        </nav>
+    </header>
+
+    <div id="FolderDrawer" class="folder-drawer is-collapsed">
+        <button
+            id="FolderSidebarToggle"
+            class="folder-sidebar-toggle"
+            type="button"
+            aria-label="Open folders menu"
+            aria-expanded="false"
+            aria-controls="FolderSidebar">
+            <span aria-hidden="true">‹</span>
+        </button>
+        <aside id="FolderSidebar" class="folder-sidebar" aria-label="Custom folders" aria-hidden="true" inert>
+            <div class="folder-sidebar-heading">
+                <h2 id="folderHeading">Custom Folders</h2>
+            </div>
+            <div id="FolderSidebarContent" class="folder-sidebar-content">
+                <section class="folder-section" aria-labelledby="folderHeading">
+                    <div class="folder-header">
+                        <button type="button" id="AddFolderButton" class="add-folder-button">
+                            <span aria-hidden="true">+</span>
+                            New Folder
+                        </button>
+                    </div>
+                    <div id="FolderList" class="folder-list"></div>
+                    <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
+                        <div class="folder-palette-heading">
+                            <h3 id="FolderPaletteHeading"></h3>
+                            <button type="button" id="CloseFolderPaletteButton">Close</button>
+                        </div>
+                        <div id="SavedPaletteList" class="saved-palette-list"></div>
+                    </section>
+                </section>
+            </div>
+        </aside>
+    </div>
+
+    <main class="color-tester-content">
+        <header class="color-tester-heading">
+            <p class="eyebrow">Color Tester</p>
+            <h1>Preview Your Colors Live</h1>
+            <p>Input your colors and see them in real action.</p>
+        </header>
+
+        <div class="color-tester-layout">
+            <section class="color-controls" aria-labelledby="ColorControlsHeading">
+                <h2 id="ColorControlsHeading">Palette colors</h2>
+                <p class="color-controls-description">Choose a color or enter a hex value in the picker.</p>
+
+                <label class="color-control" for="PrimaryColor">
+                    <span>Primary</span>
+                    <input id="PrimaryColor" type="color" value="#3867d6">
+                    <output id="PrimaryColorValue" for="PrimaryColor">#3867D6</output>
+                </label>
+                <label class="color-control" for="AccentColor">
+                    <span>Accent</span>
+                    <input id="AccentColor" type="color" value="#e89454">
+                    <output id="AccentColorValue" for="AccentColor">#E89454</output>
+                </label>
+                <label class="color-control" for="BackgroundColor">
+                    <span>Page background</span>
+                    <input id="BackgroundColor" type="color" value="#f2f4f8">
+                    <output id="BackgroundColorValue" for="BackgroundColor">#F2F4F8</output>
+                </label>
+                <label class="color-control" for="SurfaceColor">
+                    <span>Card and navigation</span>
+                    <input id="SurfaceColor" type="color" value="#ffffff">
+                    <output id="SurfaceColorValue" for="SurfaceColor">#FFFFFF</output>
+                </label>
+                <label class="color-control" for="TextColor">
+                    <span>Text</span>
+                    <input id="TextColor" type="color" value="#263342">
+                    <output id="TextColorValue" for="TextColor">#263342</output>
+                </label>
+
+                <button id="ResetColorsButton" class="reset-colors-button" type="button">Reset Colors</button>
+                <p id="ColorTesterStatus" class="color-tester-status" role="status" aria-live="polite">
+                    The preview updates as you change colors.
+                </p>
+            </section>
+
+            <section id="WebsitePreview" class="website-preview" aria-label="Live website color preview">
+                <div class="preview-nav">
+                    <a class="preview-brand" href="#preview">PALETTE</a>
+                    <nav aria-label="Preview navigation">
+                        <a href="#preview-features">Colors</a>
+                        <a href="#preview-features">Palettes</a>
+                        <button type="button" class="preview-nav-button">Log In</button>
+                    </nav>
+                </div>
+
+                <section class="preview-hero" aria-labelledby="PreviewHeroHeading">
+                    <div class="preview-copy">
+                        <span class="preview-badge">Brightening your day</span>
+                        <h2 id="PreviewHeroHeading">Find a spark of color in every moment.</p>
+                        <div class="preview-actions">
+                            <button type="button" class="preview-primary-button">Saved Palettes</button>
+                            <a class="preview-secondary-link" href="#preview-features">Browse</a>
+                        </div>
+                    </div>
+                    <div class="preview-art" aria-hidden="true">
+                        <svg class="preview-image-icon" viewBox="0 0 128 96" focusable="false">
+                            <defs>
+                                <clipPath id="previewImageClip">
+                                    <rect x="12" y="12" width="104" height="72" rx="5"/>
+                                </clipPath>
+                            </defs>
+                            <rect x="5" y="5" width="118" height="86" rx="12" fill="var(--preview-surface)"/>
+                            <g clip-path="url(#previewImageClip)">
+                                <circle cx="91" cy="30" r="9" fill="var(--preview-accent)"/>
+                                <path d="M18 74 43 48l18 20 17-22 31 28v6H18z" fill="var(--preview-primary)"/>
+                            </g>
+                            <rect x="5" y="5" width="118" height="86" rx="12"
+                                  fill="none" stroke="var(--preview-text)" stroke-width="4"/>
+                        </svg>
+                    </div>
+                </section>
+
+                <section id="preview-features" class="preview-features" aria-label="Sample content cards">
+                    <article class="preview-feature-card">
+                        <span class="preview-feature-icon" aria-hidden="true">01</span>
+                        <h3>Made to last</h3>
+                        <p>Colors that stand the test of time.</p>
+                    </article>
+                    <article class="preview-feature-card">
+                        <span class="preview-feature-icon" aria-hidden="true">02</span>
+                        <h3>Find your style</h3>
+                        <p>Adding a bit of you into every palette.</p>
+                    </article>
+                    <article class="preview-feature-card">
+                        <span class="preview-feature-icon" aria-hidden="true">03</span>
+                        <h3>Small details</h3>
+                        <p>The small coloring details that make a big difference.</p>
+                    </article>
+                </section>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="FolderDialog" class="folder-dialog" aria-labelledby="FolderDialogHeading">
+        <form id="FolderForm">
+            <h2 id="FolderDialogHeading">Create a custom folder</h2>
+            <label for="FolderNameInput">Folder name</label>
+            <input id="FolderNameInput" name="name" type="text" maxlength="100" required>
+            <label for="FolderThumbnailInput">Custom thumbnail (optional)</label>
+            <input id="FolderThumbnailInput" name="thumbnail" type="file" accept="image/png,image/jpeg,image/webp">
+            <img id="FolderThumbnailPreview" class="folder-thumbnail-preview" alt="Thumbnail preview" hidden>
+            <p id="FolderFormStatus" role="status" aria-live="polite"></p>
+            <div class="folder-form-actions">
+                <button type="button" id="CancelFolderButton">Cancel</button>
+                <button type="submit" id="CreateFolderButton">Create folder</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="LoginDialog" class="login-dialog" aria-labelledby="LoginDialogHeading">
+        <div class="login-dialog-content">
+            <h2 id="LoginDialogHeading">Sign in to ColorLife</h2>
+            <p>Use your Google account to save and view your folders and palettes.</p>
+            <div id="GoogleLoginButton"></div>
+            <p id="LoginStatus" role="status" aria-live="polite"></p>
+            <button type="button" id="CloseLoginDialogButton">Close</button>
+        </div>
+    </dialog>
+
+    <script src="auth.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleIdentity()"></script>
+    <script src="folder-sidebar.js"></script>
+    <script src="color-tester.js"></script>
+</body>
+</html>

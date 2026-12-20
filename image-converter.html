@@ -3,24 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Converter | Palette Studio</title>
+    <title>ColorLife | Image Color Picker</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header class="site-header">
         <nav class="site-nav" aria-label="Main navigation">
-            <a class="brand" href="index.html" aria-label="Palette Studio home">Palette Studio</a>
+            <a class="brand" href="index.html" aria-label="ColorLife home">ColorLife</a>
             <div class="nav-links">
                 <a class="nav-link" href="index.html">Home</a>
-                <a class="nav-link" href="image-converter.html" aria-current="page">Image Converter</a>
+                <a class="nav-link" href="image-converter.html" aria-current="page">Image Color Picker</a>
+                <a class="nav-link" href="color-tester.html">Color Tester</a>
             </div>
             <button id="LoginButton" class="login-button" type="button">Log in</button>
         </nav>
     </header>
 
-    <main>
-        <h1>Image Color Converter</h1>
+    <div id="FolderDrawer" class="folder-drawer is-collapsed">
+        <button
+            id="FolderSidebarToggle"
+            class="folder-sidebar-toggle"
+            type="button"
+            aria-label="Open folders menu"
+            aria-expanded="false"
+            aria-controls="FolderSidebar">
+            <span aria-hidden="true">‹</span>
+        </button>
+        <aside id="FolderSidebar" class="folder-sidebar" aria-label="Custom folders" aria-hidden="true" inert>
+            <div class="folder-sidebar-heading">
+                <h2 id="folderHeading">Custom Folders</h2>
+            </div>
+            <div id="FolderSidebarContent" class="folder-sidebar-content">
+                <section class="folder-section" aria-labelledby="folderHeading">
+                    <div class="folder-header">
+                        <button type="button" id="AddFolderButton" class="add-folder-button">
+                            <span aria-hidden="true">+</span>
+                            New Folder
+                        </button>
+                    </div>
+                    <div id="FolderList" class="folder-list"></div>
+                    <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
+                        <div class="folder-palette-heading">
+                            <h3 id="FolderPaletteHeading"></h3>
+                            <button type="button" id="CloseFolderPaletteButton">Close</button>
+                        </div>
+                        <div id="SavedPaletteList" class="saved-palette-list"></div>
+                    </section>
+                </section>
+            </div>
+        </aside>
+    </div>
 
+    <main class="converter-main" aria-labelledby="ConverterHeading">
+        <section class="home-hero">
+        <p class="eyebrow">Image Color Converter</p>
+        <h1 id="ConverterHeading">Finding Colors Hidden in Your Image</h1>
+        <p class="home-description">
+                Insert an image to gets its color palette and save it using the sidebar.
+            </p>
+    </section>
         <div class="palette-layout">
             <div class="image-controls">
                 <div id="ImagePreviewFrame">
@@ -47,24 +88,6 @@
                 </form>
             </div>
         </div>
-
-        <section class="folder-section" aria-labelledby="folderHeading">
-            <div class="folder-header">
-                <h2 id="folderHeading">Custom Folders</h2>
-                <button type="button" id="AddFolderButton" class="add-folder-button">
-                    <span aria-hidden="true">+</span>
-                    New Folder
-                </button>
-            </div>
-            <div id="FolderList" class="folder-list"></div>
-            <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
-                <div class="folder-palette-heading">
-                    <h3 id="FolderPaletteHeading"></h3>
-                    <button type="button" id="CloseFolderPaletteButton">Close</button>
-                </div>
-                <div id="SavedPaletteList" class="saved-palette-list"></div>
-            </section>
-        </section>
     </main>
 
     <dialog id="FolderDialog" class="folder-dialog" aria-labelledby="FolderDialogHeading">
@@ -94,7 +117,7 @@
 
     <dialog id="LoginDialog" class="login-dialog" aria-labelledby="LoginDialogHeading">
         <div class="login-dialog-content">
-            <h2 id="LoginDialogHeading">Sign in to Palette Studio</h2>
+            <h2 id="LoginDialogHeading">Sign in to ColorLife</h2>
             <p>Use your Google account to save and view your folders and palettes.</p>
             <div id="GoogleLoginButton"></div>
             <p id="LoginStatus" role="status" aria-live="polite"></p>
@@ -104,6 +127,7 @@
 
     <script src="auth.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleIdentity()"></script>
+    <script src="folder-sidebar.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
