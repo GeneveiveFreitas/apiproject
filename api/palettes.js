@@ -1,4 +1,5 @@
 import { ObjectId } from 'mongodb';
+import { getAuthenticatedUser } from '../lib/auth.js';
 import { getDatabase } from '../lib/mongodb.js';
 
 let paletteIndexPromise;
@@ -8,7 +9,7 @@ async function getPaletteCollection(db) {
 
   if (!paletteIndexPromise) {
     paletteIndexPromise = collection
-      .createIndex({ folderId: 1, createdAt: -1 })
+      .createIndex({ userId: 1, folderId: 1, createdAt: -1 })
       .catch(error => {
         paletteIndexPromise = undefined;
         throw error;
@@ -66,10 +67,15 @@ export default async function handler(req, res) {
   }
 
   try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({ error: 'Sign in to access your palettes.' });
+    }
+
     const db = await getDatabase();
     const folderId = new ObjectId(rawFolderId);
     const folder = await db.collection('customFolders').findOne(
-      { _id: folderId },
+      { _id: folderId, userId: user._id },
       { projection: { _id: 1 } }
     );
 
@@ -82,7 +88,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const savedPalettes = await palettes
         .find(
-          { folderId },
+          { userId: user._id, folderId },
           { projection: { colors: 1, createdAt: 1 } }
         )
         .sort({ createdAt: -1 })
@@ -98,7 +104,12 @@ export default async function handler(req, res) {
     }
 
     const createdAt = new Date();
-    const result = await palettes.insertOne({ folderId, colors, createdAt });
+    const result = await palettes.insertOne({
+      userId: user._id,
+      folderId,
+      colors,
+      createdAt
+    });
     return res.status(201).json({
       palette: {
         id: result.insertedId.toString(),

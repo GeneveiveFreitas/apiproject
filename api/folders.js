@@ -1,4 +1,27 @@
 import { getDatabase } from '../lib/mongodb.js';
+import { getAuthenticatedUser } from '../lib/auth.js';
+
+let folderIndexPromise;
+
+async function getFolderCollection(db) {
+  const folders = db.collection('customFolders');
+
+  if (!folderIndexPromise) {
+    folderIndexPromise = folders.createIndex(
+      { userId: 1, nameKey: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { userId: { $type: 'string' } }
+      }
+    ).catch(error => {
+      folderIndexPromise = undefined;
+      throw error;
+    });
+  }
+
+  await folderIndexPromise;
+  return folders;
+}
 
 function isValidThumbnail(thumbnail) {
   const prefix = 'data:image/jpeg;base64,';
@@ -27,6 +50,11 @@ export default async function handler(req, res) {
   }
 
   try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({ error: 'Sign in to access your folders.' });
+    }
+
     const name = req.method === 'POST' && typeof req.body?.name === 'string'
       ? req.body.name.trim()
       : '';
@@ -40,11 +68,11 @@ export default async function handler(req, res) {
     }
 
     const db = await getDatabase();
-    const folders = db.collection('customFolders');
+    const folders = await getFolderCollection(db);
 
     if (req.method === 'GET') {
       const savedFolders = await folders
-        .find({}, { projection: { name: 1, thumbnail: 1 } })
+        .find({ userId: user._id }, { projection: { name: 1, thumbnail: 1 } })
         .sort({ createdAt: 1 })
         .toArray();
 
@@ -58,14 +86,19 @@ export default async function handler(req, res) {
     }
 
     const update = {
-      $setOnInsert: { name, nameKey: name.toLowerCase(), createdAt: new Date() }
+      $setOnInsert: {
+        userId: user._id,
+        name,
+        nameKey: name.toLowerCase(),
+        createdAt: new Date()
+      }
     };
     if (thumbnail) {
       update.$set = { thumbnail };
     }
 
     const result = await folders.updateOne(
-      { nameKey: name.toLowerCase() },
+      { userId: user._id, nameKey: name.toLowerCase() },
       update,
       { upsert: true }
     );

@@ -8,6 +8,176 @@ textarea,
   font-family: Arial, sans-serif;
 }
 
+body {
+  margin: 0;
+  color: #172b36;
+}
+
+.site-header {
+  border-bottom: 1px solid #e3eaee;
+  background: #fff;
+}
+
+.site-nav {
+  display: flex;
+  width: min(100% - 40px, 1120px);
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 auto;
+}
+
+.brand {
+  color: #172b36;
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.nav-link {
+  padding: 8px 0;
+  color: #52616a;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  color: #168bd0;
+}
+
+.nav-link[aria-current="page"] {
+  box-shadow: inset 0 -2px #70c8ff;
+}
+
+.login-button {
+  border: 1px solid #70c8ff;
+  border-radius: 9px;
+  padding: 9px 16px;
+  background: #70c8ff;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.login-button:disabled {
+  cursor: wait;
+}
+
+.login-dialog {
+  width: min(400px, calc(100% - 32px));
+  box-sizing: border-box;
+  border: none;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+}
+
+.login-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.login-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-dialog-content h2,
+.login-dialog-content p {
+  margin: 0;
+}
+
+.login-dialog-content p {
+  color: #52616a;
+  line-height: 1.5;
+}
+
+#GoogleLoginButton {
+  display: flex;
+  min-height: 40px;
+  justify-content: center;
+}
+
+#LoginStatus {
+  min-height: 1em;
+  color: #43535d;
+  font-size: 13px;
+}
+
+#CloseLoginDialogButton {
+  align-self: flex-end;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  background: #eef3f6;
+  cursor: pointer;
+}
+
+#PaletteLoginButton {
+  align-self: flex-start;
+}
+
+.home-content {
+  width: min(100% - 40px, 1120px);
+  margin: 0 auto;
+}
+
+.home-hero {
+  max-width: 720px;
+  margin: 100px auto;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 16px;
+  color: #168bd0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.home-hero h1 {
+  margin: 0;
+  font-size: clamp(36px, 6vw, 58px);
+  line-height: 1.1;
+}
+
+.home-description {
+  max-width: 560px;
+  margin: 20px auto 28px;
+  color: #52616a;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.primary-link {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 13px 20px;
+  background: #70c8ff;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.primary-link:hover {
+  background: #168bd0;
+}
+
 h1 {
   text-align: center;
   font-family: Arial, sans-serif;
@@ -529,5 +699,30 @@ button:hover {
 
   #Result {
     flex-basis: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-nav {
+    width: calc(100% - 32px);
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0 10px;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .nav-links {
+    order: 1;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 24px;
+  }
+
+  .home-hero {
+    margin: 72px auto;
   }
 }

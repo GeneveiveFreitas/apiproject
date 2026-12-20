@@ -9,6 +9,7 @@ const paletteOutput = document.getElementById('PaletteOutput');
 const paletteSaveForm = document.getElementById('PaletteSaveForm');
 const paletteFolderSelect = document.getElementById('PaletteFolderSelect');
 const savePaletteButton = document.getElementById('SavePaletteButton');
+const paletteLoginButton = document.getElementById('PaletteLoginButton');
 const paletteSaveStatus = document.getElementById('PaletteSaveStatus');
 const addFolderButton = document.getElementById('AddFolderButton');
 const folderList = document.getElementById('FolderList');
@@ -95,11 +96,13 @@ function renderFolderOptions() {
   placeholder.value = '';
   placeholder.disabled = true;
   placeholder.selected = true;
-  placeholder.textContent = folderError
-    ? 'Folders could not be loaded'
-    : savedFolders.length
-      ? 'Choose a custom folder'
-      : 'Create a custom folder first';
+  placeholder.textContent = !window.currentUser
+    ? 'Log in to save palettes'
+    : folderError
+      ? 'Folders could not be loaded'
+      : savedFolders.length
+        ? 'Choose a custom folder'
+        : 'Create a custom folder first';
   paletteFolderSelect.append(placeholder);
 
   savedFolders.forEach(folder => {
@@ -115,6 +118,7 @@ function renderFolderOptions() {
 
   savePaletteButton.disabled =
     currentPalette.length === 0 ||
+    !window.currentUser ||
     savedFolders.length === 0 ||
     !paletteFolderSelect.value;
 }
@@ -266,6 +270,11 @@ function resetFolderForm() {
 }
 
 addFolderButton.addEventListener('click', () => {
+  if (!window.currentUser) {
+    window.showLoginDialog();
+    return;
+  }
+
   resetFolderForm();
   folderDialog.showModal();
   folderNameInput.focus();
@@ -330,7 +339,27 @@ folderForm.addEventListener('submit', async event => {
   }
 });
 
-loadFolders();
+window.addEventListener('authchange', event => {
+  const { user, error } = event.detail;
+  addFolderButton.textContent = user ? 'New Folder' : 'Log in to save folders';
+  paletteLoginButton.hidden = Boolean(user);
+
+  if (!user) {
+    savedFolders = [];
+    folderError = error || 'Sign in to create and view your folders.';
+    folderPaletteView.hidden = true;
+    renderFolders();
+    renderFolderOptions();
+    return;
+  }
+
+  folderError = '';
+  loadFolders();
+});
+
+paletteLoginButton.addEventListener('click', () => {
+  window.showLoginDialog();
+});
 
 document.getElementById('CloseFolderPaletteButton').addEventListener('click', () => {
   folderPaletteView.hidden = true;
@@ -340,6 +369,11 @@ paletteFolderSelect.addEventListener('change', renderFolderOptions);
 
 paletteSaveForm.addEventListener('submit', async event => {
   event.preventDefault();
+
+  if (!window.currentUser) {
+    window.showLoginDialog();
+    return;
+  }
 
   const folder = savedFolders.find(item => item.id === paletteFolderSelect.value);
   if (!folder || currentPalette.length === 0) return;

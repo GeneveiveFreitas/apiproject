@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Converter | Palette Studio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="Palette Studio home">Palette Studio</a>
+            <div class="nav-links">
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="image-converter.html" aria-current="page">Image Converter</a>
+            </div>
+            <button id="LoginButton" class="login-button" type="button">Log in</button>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Image Color Converter</h1>
+
+        <div class="palette-layout">
+            <div class="image-controls">
+                <div id="ImagePreviewFrame">
+                    <input type="file" id="FileInput" accept="image/*,.jpg,.jpeg,.heic,.heif">
+                    <img id="ImagePreview" alt="Selected image preview" hidden>
+                    <button type="button" id="ClearImageButton" aria-label="Remove selected image">&times;</button>
+                </div>
+                <button type="button" id="Button" hidden>Find Colors</button>
+            </div>
+            <div id="PaletteOutput" class="palette-output" hidden>
+                <pre id="Result" role="status" aria-live="polite"></pre>
+                <form id="PaletteSaveForm" class="palette-save" hidden>
+                    <label for="PaletteFolderSelect">Save this palette to</label>
+                    <button id="PaletteLoginButton" class="login-button" type="button" hidden>
+                        Log in to save palettes
+                    </button>
+                    <div class="palette-save-controls">
+                        <select id="PaletteFolderSelect" required>
+                            <option value="">Choose a custom folder</option>
+                        </select>
+                        <button id="SavePaletteButton" type="submit">Save palette</button>
+                    </div>
+                    <p id="PaletteSaveStatus" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+        </div>
+
+        <section class="folder-section" aria-labelledby="folderHeading">
+            <div class="folder-header">
+                <h2 id="folderHeading">Custom Folders</h2>
+                <button type="button" id="AddFolderButton" class="add-folder-button">
+                    <span aria-hidden="true">+</span>
+                    New Folder
+                </button>
+            </div>
+            <div id="FolderList" class="folder-list"></div>
+            <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
+                <div class="folder-palette-heading">
+                    <h3 id="FolderPaletteHeading"></h3>
+                    <button type="button" id="CloseFolderPaletteButton">Close</button>
+                </div>
+                <div id="SavedPaletteList" class="saved-palette-list"></div>
+            </section>
+        </section>
+    </main>
+
+    <dialog id="FolderDialog" class="folder-dialog" aria-labelledby="FolderDialogHeading">
+        <form id="FolderForm">
+            <h2 id="FolderDialogHeading">Create a custom folder</h2>
+            <label for="FolderNameInput">Folder name</label>
+            <input id="FolderNameInput" name="name" type="text" maxlength="100" required>
+            <label for="FolderThumbnailInput">Custom thumbnail (optional)</label>
+            <input id="FolderThumbnailInput" name="thumbnail" type="file" accept="image/png,image/jpeg,image/webp">
+            <img id="FolderThumbnailPreview" class="folder-thumbnail-preview" alt="Thumbnail preview" hidden>
+            <p id="FolderFormStatus" role="status" aria-live="polite"></p>
+            <div class="folder-form-actions">
+                <button type="button" id="CancelFolderButton">Cancel</button>
+                <button type="submit" id="CreateFolderButton">Create folder</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="colorOverlay" class="overlay">
+        <div class="overlay-content">
+            <button id="closeOverlay" class="close-btn">&times;</button>
+            <div id="overlayColor" class="overlay-color"></div>
+            <h2 id="overlayName"></h2>
+            <p id="overlayCode"></p>
+        </div>
+    </div>
+
+    <dialog id="LoginDialog" class="login-dialog" aria-labelledby="LoginDialogHeading">
+        <div class="login-dialog-content">
+            <h2 id="LoginDialogHeading">Sign in to Palette Studio</h2>
+            <p>Use your Google account to save and view your folders and palettes.</p>
+            <div id="GoogleLoginButton"></div>
+            <p id="LoginStatus" role="status" aria-live="polite"></p>
+            <button type="button" id="CloseLoginDialogButton">Close</button>
+        </div>
+    </dialog>
+
+    <script src="auth.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleIdentity()"></script>
+    <script src="script.js"></script>
+</body>
+</html>
