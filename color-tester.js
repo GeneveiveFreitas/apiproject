@@ -4,11 +4,11 @@ const resetButton = document.getElementById('ResetColorsButton');
 const contrastResultsList = document.getElementById('ContrastResultsList');
 
 const colorControls = [
-  { input: 'PrimaryColor', output: 'PrimaryColorValue', variable: '--preview-primary' },
-  { input: 'AccentColor', output: 'AccentColorValue', variable: '--preview-accent' },
-  { input: 'BackgroundColor', output: 'BackgroundColorValue', variable: '--preview-background' },
-  { input: 'SurfaceColor', output: 'SurfaceColorValue', variable: '--preview-surface' },
-  { input: 'TextColor', output: 'TextColorValue', variable: '--preview-text' }
+  { input: 'PrimaryColor', output: 'PrimaryColorValue', variable: '--preview-primary', themeKey: 'primary' },
+  { input: 'AccentColor', output: 'AccentColorValue', variable: '--preview-accent', themeKey: 'accent' },
+  { input: 'BackgroundColor', output: 'BackgroundColorValue', variable: '--preview-background', themeKey: 'background' },
+  { input: 'SurfaceColor', output: 'SurfaceColorValue', variable: '--preview-surface', themeKey: 'surface' },
+  { input: 'TextColor', output: 'TextColorValue', variable: '--preview-text', themeKey: 'text' }
 ];
 
 const contrastPairs = [
@@ -23,6 +23,11 @@ const defaultColors = colorControls.map(control => ({
   input: document.getElementById(control.input),
   value: document.getElementById(control.input).value
 }));
+
+const savedSiteTheme = window.getSiteTheme();
+colorControls.forEach(control => {
+  document.getElementById(control.input).value = savedSiteTheme[control.themeKey];
+});
 
 function normalizeHexColor(value) {
   if (!/^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(value)) return null;
@@ -95,7 +100,8 @@ loadedPaletteColors.forEach((color, index) => {
   document.getElementById(colorControls[index].input).value = color;
 });
 
-function updatePreview() {
+function updatePreview({ persistTheme = true } = {}) {
+  const siteTheme = {};
   colorControls.forEach(control => {
     const input = document.getElementById(control.input);
     const output = document.getElementById(control.output);
@@ -103,10 +109,20 @@ function updatePreview() {
 
     preview.style.setProperty(control.variable, color);
     output.textContent = color;
+    siteTheme[control.themeKey] = color;
   });
 
+  let themeError;
+  try {
+    window.setSiteTheme(siteTheme, { persist: persistTheme });
+  } catch (error) {
+    themeError = error instanceof Error
+      ? error.message
+      : 'Could not save these colors across pages.';
+  }
+
   updateContrastResults();
-  status.textContent = 'Preview updated.';
+  status.textContent = themeError || 'Preview and website colors updated.';
 }
 
 colorControls.forEach(control => {
@@ -117,11 +133,18 @@ resetButton.addEventListener('click', () => {
   defaultColors.forEach(({ input, value }) => {
     input.value = value;
   });
-  updatePreview();
-  status.textContent = 'Colors reset to their defaults.';
+  updatePreview({ persistTheme: false });
+  try {
+    window.resetSiteTheme();
+    status.textContent = 'Colors reset across the website.';
+  } catch (error) {
+    status.textContent = error instanceof Error
+      ? error.message
+      : 'Could not reset the saved theme for other pages.';
+  }
 });
 
 updatePreview();
 if (loadedPaletteColors.length > 0) {
-  status.textContent = 'Saved palette loaded into the preview.';
+  status.textContent = 'Saved palette loaded into the website theme.';
 }

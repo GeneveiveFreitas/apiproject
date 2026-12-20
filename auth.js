@@ -1,4 +1,5 @@
 const loginButton = document.getElementById('LoginButton');
+const accountIcon = document.getElementById('AccountIcon');
 const loginDialog = document.getElementById('LoginDialog');
 const googleLoginButton = document.getElementById('GoogleLoginButton');
 const loginStatus = document.getElementById('LoginStatus');
@@ -11,6 +12,7 @@ window.currentUser = null;
 function updateAuthentication(user, error = null) {
   window.currentUser = user;
   loginButton.textContent = user ? 'Log out' : 'Log in';
+  accountIcon.hidden = !user;
   loginButton.setAttribute(
     'aria-label',
     user ? `Log out ${user.email}` : 'Log in with Google'

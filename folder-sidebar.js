@@ -176,7 +176,11 @@ function renderPaletteCards(target, palettes, emptyMessageText) {
 
     paletteCard.className = 'saved-palette-card';
     dateLabel.className = 'saved-palette-date';
-    dateLabel.textContent = `Saved ${new Date(palette.createdAt).toLocaleString()}`;
+    const savedAt = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    }).format(new Date(palette.createdAt));
+    dateLabel.textContent = `Saved on ${savedAt}`;
     colorList.className = 'saved-palette-colors';
 
     palette.colors.forEach(color => {
@@ -188,7 +192,8 @@ function renderPaletteCards(target, palettes, emptyMessageText) {
       swatch.className = 'saved-palette-swatch';
       swatch.style.backgroundColor = color.hex;
       swatch.setAttribute('aria-hidden', 'true');
-      code.textContent = color.hex;
+      code.className = 'saved-palette-hex';
+      code.textContent = color.hex.toUpperCase();
       colorLabel.title = color.name;
       colorLabel.append(swatch, code);
       colorList.append(colorLabel);
@@ -230,7 +235,7 @@ async function loadRootPalettes({ openDrawer = false } = {}) {
       throw new Error(data.error || 'Unable to load saved palettes.');
     }
 
-    renderPaletteCards(rootPaletteList, data.palettes, 'No palettes saved to the sidebar yet.');
+    renderPaletteCards(rootPaletteList, data.palettes, 'No palettes yet.');
   } catch (error) {
     const errorMessage = document.createElement('p');
     errorMessage.className = 'folder-empty';

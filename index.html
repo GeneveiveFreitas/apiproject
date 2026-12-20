@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ColorLife</title>
     <link rel="stylesheet" href="style.css">
+    <script src="site-theme.js"></script>
 </head>
 <body>
     <header class="site-header">
@@ -15,7 +16,15 @@
                 <a class="nav-link" href="image-converter.html">Image Color Picker</a>
                 <a class="nav-link" href="color-tester.html">Color Tester</a>
             </div>
-            <button id="LoginButton" class="login-button" type="button">Log in</button>
+            <div class="account-controls">
+                <span id="AccountIcon" class="account-icon" aria-hidden="true" hidden>
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5 20a7 7 0 0 1 14 0"></path>
+                    </svg>
+                </span>
+                <button id="LoginButton" class="login-button" type="button">Log in</button>
+            </div>
         </nav>
     </header>
 
