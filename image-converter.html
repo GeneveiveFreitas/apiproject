@@ -27,21 +27,26 @@
             aria-label="Open folders menu"
             aria-expanded="false"
             aria-controls="FolderSidebar">
-            <span aria-hidden="true">‹</span>
+            <span class="folder-sidebar-toggle-arrow" aria-hidden="true">‹</span>
+            <span class="folder-sidebar-toggle-label">Folders &amp; Palettes</span>
         </button>
         <aside id="FolderSidebar" class="folder-sidebar" aria-label="Custom folders" aria-hidden="true" inert>
             <div class="folder-sidebar-heading">
                 <h2 id="folderHeading">Custom Folders</h2>
             </div>
-            <div id="FolderSidebarContent" class="folder-sidebar-content">
+            <div id="FolderSidebarContent" class="folder-sidebar-content is-logged-out">
                 <section class="folder-section" aria-labelledby="folderHeading">
                     <div class="folder-header">
                         <button type="button" id="AddFolderButton" class="add-folder-button">
-                            <span aria-hidden="true">+</span>
-                            New Folder
+                            <span id="AddFolderIcon" aria-hidden="true" hidden>+</span>
+                            <span id="AddFolderLabel">Log In</span>
                         </button>
                     </div>
                     <div id="FolderList" class="folder-list"></div>
+                    <section id="RootPaletteSection" class="sidebar-root-palettes" aria-labelledby="RootPaletteHeading" hidden>
+                        <h3 id="RootPaletteHeading">Saved to sidebar</h3>
+                        <div id="RootPaletteList" class="saved-palette-list"></div>
+                    </section>
                     <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
                         <div class="folder-palette-heading">
                             <h3 id="FolderPaletteHeading"></h3>
@@ -59,34 +64,47 @@
         <p class="eyebrow">Image Color Converter</p>
         <h1 id="ConverterHeading">Finding Colors Hidden in Your Image</h1>
         <p class="home-description">
-                Insert an image to gets its color palette and save it using the sidebar.
+                Upload an image to instantly create a color palette and save it using the sidebar.
             </p>
     </section>
         <div class="palette-layout">
             <div class="image-controls">
                 <div id="ImagePreviewFrame">
-                    <input type="file" id="FileInput" accept="image/*,.jpg,.jpeg,.heic,.heif">
+                    <input type="file" id="FileInput" accept="image/png,image/jpeg,image/webp">
                     <label id="UploadImageLabel" for="FileInput">Upload an Image</label>
                     <img id="ImagePreview" alt="Selected image preview" hidden>
                     <button type="button" id="ClearImageButton" aria-label="Remove selected image">&times;</button>
                 </div>
-                <button type="button" id="Button" hidden>Find Colors</button>
             </div>
             <div id="PaletteOutput" class="palette-output" hidden>
                 <pre id="Result" role="status" aria-live="polite"></pre>
-                <form id="PaletteSaveForm" class="palette-save" hidden>
-                    <label for="PaletteFolderSelect">Save this palette to</label>
+                <div id="PaletteSavePanel" class="palette-save" hidden>
                     <button id="PaletteLoginButton" class="login-button" type="button" hidden>
                         Log in to save palettes
                     </button>
-                    <div class="palette-save-controls">
-                        <select id="PaletteFolderSelect" required>
-                            <option value="">Choose a custom folder</option>
-                        </select>
-                        <button id="SavePaletteButton" type="submit">Save palette</button>
+                    <button id="OpenPaletteSaveOptionsButton" class="palette-action-button" type="button" hidden>
+                        Save palette
+                    </button>
+                    <div id="PaletteSaveOptions" class="palette-save-options" hidden>
+                        <p>Where would you like to save it?</p>
+                        <button id="SaveToSidebarButton" class="palette-action-button" type="button">
+                            Save to sidebar
+                        </button>
+                        <div class="palette-folder-save">
+                            <label for="PaletteFolderSelect">Or save to a folder</label>
+                            <select id="PaletteFolderSelect">
+                                <option value="">Choose a folder</option>
+                            </select>
+                            <button id="SaveToFolderButton" class="palette-action-button" type="button" disabled>
+                                Save to folder
+                            </button>
+                        </div>
+                        <button id="CancelPaletteSaveButton" class="palette-cancel-button" type="button">
+                            Cancel
+                        </button>
                     </div>
                     <p id="PaletteSaveStatus" role="status" aria-live="polite"></p>
-                </form>
+                </div>
             </div>
         </div>
     </main>
@@ -126,6 +144,7 @@
         </div>
     </dialog>
 
+    <script src="api-client.js"></script>
     <script src="auth.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleIdentity()"></script>
     <script src="folder-sidebar.js"></script>

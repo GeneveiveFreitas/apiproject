@@ -27,21 +27,26 @@
             aria-label="Open folders menu"
             aria-expanded="false"
             aria-controls="FolderSidebar">
-            <span aria-hidden="true">‹</span>
+            <span class="folder-sidebar-toggle-arrow" aria-hidden="true">‹</span>
+            <span class="folder-sidebar-toggle-label">Folders &amp; Palettes</span>
         </button>
         <aside id="FolderSidebar" class="folder-sidebar" aria-label="Custom folders" aria-hidden="true" inert>
             <div class="folder-sidebar-heading">
                 <h2 id="folderHeading">Custom Folders</h2>
             </div>
-            <div id="FolderSidebarContent" class="folder-sidebar-content">
+            <div id="FolderSidebarContent" class="folder-sidebar-content is-logged-out">
                 <section class="folder-section" aria-labelledby="folderHeading">
                     <div class="folder-header">
                         <button type="button" id="AddFolderButton" class="add-folder-button">
-                            <span aria-hidden="true">+</span>
-                            New Folder
+                            <span id="AddFolderIcon" aria-hidden="true" hidden>+</span>
+                            <span id="AddFolderLabel">Log In</span>
                         </button>
                     </div>
                     <div id="FolderList" class="folder-list"></div>
+                    <section id="RootPaletteSection" class="sidebar-root-palettes" aria-labelledby="RootPaletteHeading" hidden>
+                        <h3 id="RootPaletteHeading">Saved to sidebar</h3>
+                        <div id="RootPaletteList" class="saved-palette-list"></div>
+                    </section>
                     <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
                         <div class="folder-palette-heading">
                             <h3 id="FolderPaletteHeading"></h3>
@@ -100,7 +105,7 @@
 
             <section id="WebsitePreview" class="website-preview" aria-label="Live website color preview">
                 <div class="preview-nav">
-                    <a class="preview-brand" href="#preview">PALETTE</a>
+                    <a class="preview-brand" href="#preview">PREVIEW</a>
                     <nav aria-label="Preview navigation">
                         <a href="#preview-features">Colors</a>
                         <a href="#preview-features">Palettes</a>
@@ -182,6 +187,7 @@
         </div>
     </dialog>
 
+    <script src="api-client.js"></script>
     <script src="auth.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleIdentity()"></script>
     <script src="folder-sidebar.js"></script>

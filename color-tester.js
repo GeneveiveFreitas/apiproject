@@ -15,6 +15,25 @@ const defaultColors = colorControls.map(control => ({
   value: document.getElementById(control.input).value
 }));
 
+function normalizeHexColor(value) {
+  if (!/^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(value)) return null;
+  const hex = value.slice(1);
+  const normalized = hex.length === 3
+    ? [...hex].map(digit => digit + digit).join('')
+    : hex;
+  return `#${normalized.toUpperCase()}`;
+}
+
+const loadedPaletteColors = new URLSearchParams(window.location.search)
+  .getAll('color')
+  .map(normalizeHexColor)
+  .filter(Boolean)
+  .slice(0, colorControls.length);
+
+loadedPaletteColors.forEach((color, index) => {
+  document.getElementById(colorControls[index].input).value = color;
+});
+
 function updatePreview() {
   colorControls.forEach(control => {
     const input = document.getElementById(control.input);
@@ -41,3 +60,6 @@ resetButton.addEventListener('click', () => {
 });
 
 updatePreview();
+if (loadedPaletteColors.length > 0) {
+  status.textContent = 'Saved palette loaded into the preview.';
+}

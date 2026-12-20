@@ -1,8 +1,13 @@
 const folderDrawer = document.getElementById('FolderDrawer');
 const folderSidebar = document.getElementById('FolderSidebar');
 const folderSidebarToggle = document.getElementById('FolderSidebarToggle');
+const folderSidebarContent = document.getElementById('FolderSidebarContent');
 const addFolderButton = document.getElementById('AddFolderButton');
+const addFolderIcon = document.getElementById('AddFolderIcon');
+const addFolderLabel = document.getElementById('AddFolderLabel');
 const folderList = document.getElementById('FolderList');
+const rootPaletteSection = document.getElementById('RootPaletteSection');
+const rootPaletteList = document.getElementById('RootPaletteList');
 const folderPaletteView = document.getElementById('FolderPaletteView');
 const folderPaletteHeading = document.getElementById('FolderPaletteHeading');
 const savedPaletteList = document.getElementById('SavedPaletteList');
@@ -24,7 +29,7 @@ function setFolderDrawerOpen(open) {
   folderSidebarToggle.setAttribute('aria-expanded', String(open));
   folderSidebarToggle.setAttribute(
     'aria-label',
-    open ? 'Close folders menu' : 'Open folders menu'
+    open ? 'Close folders and palettes menu' : 'Open folders and palettes menu'
   );
 }
 
@@ -106,48 +111,12 @@ async function loadFolderPalettes(folder) {
   try {
     const query = new URLSearchParams({ folderId: folder.id });
     const response = await fetch(`/api/palettes?${query}`);
-    const data = await response.json();
+    const data = await window.readApiJson(response);
     if (!response.ok) {
       throw new Error(data.error || 'Unable to load saved palettes.');
     }
 
-    savedPaletteList.replaceChildren();
-    if (data.palettes.length === 0) {
-      const emptyMessage = document.createElement('p');
-      emptyMessage.className = 'folder-empty';
-      emptyMessage.textContent = 'No palettes saved in this folder yet.';
-      savedPaletteList.append(emptyMessage);
-      return;
-    }
-
-    data.palettes.forEach(palette => {
-      const paletteCard = document.createElement('article');
-      const dateLabel = document.createElement('p');
-      const colorList = document.createElement('div');
-
-      paletteCard.className = 'saved-palette-card';
-      dateLabel.className = 'saved-palette-date';
-      dateLabel.textContent = `Saved ${new Date(palette.createdAt).toLocaleString()}`;
-      colorList.className = 'saved-palette-colors';
-
-      palette.colors.forEach(color => {
-        const colorLabel = document.createElement('span');
-        const swatch = document.createElement('span');
-        const code = document.createElement('span');
-
-        colorLabel.className = 'saved-palette-color';
-        swatch.className = 'saved-palette-swatch';
-        swatch.style.backgroundColor = color.hex;
-        swatch.setAttribute('aria-hidden', 'true');
-        code.textContent = color.hex;
-        colorLabel.title = color.name;
-        colorLabel.append(swatch, code);
-        colorList.append(colorLabel);
-      });
-
-      paletteCard.append(dateLabel, colorList);
-      savedPaletteList.append(paletteCard);
-    });
+    renderPaletteCards(savedPaletteList, data.palettes, 'No palettes saved in this folder yet.');
   } catch (error) {
     const errorMessage = document.createElement('p');
     errorMessage.className = 'folder-empty';
@@ -158,6 +127,81 @@ async function loadFolderPalettes(folder) {
   }
 }
 
+function renderPaletteCards(target, palettes, emptyMessageText) {
+  target.replaceChildren();
+  if (palettes.length === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'folder-empty';
+    emptyMessage.textContent = emptyMessageText;
+    target.append(emptyMessage);
+    return;
+  }
+
+  palettes.forEach(palette => {
+    const paletteCard = document.createElement('article');
+    const dateLabel = document.createElement('p');
+    const colorList = document.createElement('div');
+
+    paletteCard.className = 'saved-palette-card';
+    dateLabel.className = 'saved-palette-date';
+    dateLabel.textContent = `Saved ${new Date(palette.createdAt).toLocaleString()}`;
+    colorList.className = 'saved-palette-colors';
+
+    palette.colors.forEach(color => {
+      const colorLabel = document.createElement('span');
+      const swatch = document.createElement('span');
+      const code = document.createElement('span');
+
+      colorLabel.className = 'saved-palette-color';
+      swatch.className = 'saved-palette-swatch';
+      swatch.style.backgroundColor = color.hex;
+      swatch.setAttribute('aria-hidden', 'true');
+      code.textContent = color.hex;
+      colorLabel.title = color.name;
+      colorLabel.append(swatch, code);
+      colorList.append(colorLabel);
+    });
+
+    const testPaletteLink = document.createElement('a');
+    const paletteQuery = new URLSearchParams();
+    palette.colors.forEach(color => paletteQuery.append('color', color.hex));
+    testPaletteLink.className = 'test-palette-button';
+    testPaletteLink.href = `color-tester.html?${paletteQuery.toString()}`;
+    testPaletteLink.textContent = 'Test in Color Tester';
+
+    paletteCard.append(dateLabel, colorList, testPaletteLink);
+    target.append(paletteCard);
+  });
+}
+
+async function loadRootPalettes() {
+  if (!window.currentUser) {
+    rootPaletteSection.hidden = true;
+    rootPaletteList.replaceChildren();
+    return;
+  }
+
+  rootPaletteSection.hidden = false;
+  rootPaletteList.textContent = 'Loading palettes...';
+
+  try {
+    const response = await fetch('/api/palettes');
+    const data = await window.readApiJson(response);
+    if (!response.ok) {
+      throw new Error(data.error || 'Unable to load saved palettes.');
+    }
+
+    renderPaletteCards(rootPaletteList, data.palettes, 'No palettes saved to the sidebar yet.');
+  } catch (error) {
+    const errorMessage = document.createElement('p');
+    errorMessage.className = 'folder-empty';
+    errorMessage.textContent = error instanceof Error
+      ? error.message
+      : 'Unable to load saved palettes.';
+    rootPaletteList.replaceChildren(errorMessage);
+  }
+}
+
 async function loadFolders() {
   savedFolders = [];
   folderError = '';
@@ -165,7 +209,7 @@ async function loadFolders() {
 
   try {
     const response = await fetch('/api/folders');
-    const data = await response.json();
+    const data = await window.readApiJson(response);
     if (!response.ok) {
       throw new Error(data.error || 'Unable to load folders.');
     }
@@ -309,7 +353,7 @@ folderForm.addEventListener('submit', async event => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, thumbnail })
     });
-    const data = await response.json();
+    const data = await window.readApiJson(response);
     if (!response.ok) {
       throw new Error(data.error || 'Unable to create folder.');
     }
@@ -327,11 +371,15 @@ folderForm.addEventListener('submit', async event => {
 
 window.addEventListener('authchange', event => {
   const { user, error } = event.detail;
-  addFolderButton.textContent = user ? 'New Folder' : 'Log in to save folders';
+  addFolderLabel.textContent = user ? 'New Folder' : 'Log In';
+  addFolderIcon.hidden = !user;
+  folderSidebarContent.classList.toggle('is-logged-out', !user);
 
   if (!user) {
     savedFolders = [];
     folderError = error || 'Sign in to create and view your folders.';
+    rootPaletteSection.hidden = true;
+    rootPaletteList.replaceChildren();
     folderPaletteView.hidden = true;
     notifyFoldersChanged();
     return;
@@ -339,6 +387,7 @@ window.addEventListener('authchange', event => {
 
   folderError = '';
   loadFolders();
+  loadRootPalettes();
 });
 
 document.getElementById('CloseFolderPaletteButton').addEventListener('click', () => {
@@ -349,5 +398,6 @@ window.folderMenu = {
   getFolders: () => savedFolders,
   getError: () => folderError,
   loadFolders,
-  loadFolderPalettes
+  loadFolderPalettes,
+  loadRootPalettes
 };

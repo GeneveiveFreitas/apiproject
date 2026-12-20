@@ -57,8 +57,9 @@ export default async function handler(req, res) {
   }
 
   const rawFolderId = req.method === 'GET' ? req.query?.folderId : req.body?.folderId;
-  if (!isFolderId(rawFolderId)) {
-    return res.status(400).json({ error: 'A valid folder ID is required.' });
+  const savingToSidebar = rawFolderId === undefined || rawFolderId === null;
+  if (!savingToSidebar && !isFolderId(rawFolderId)) {
+    return res.status(400).json({ error: 'A valid folder ID is required, or omit it to use the sidebar.' });
   }
 
   const colors = req.method === 'POST' ? validateColors(req.body?.colors) : null;
@@ -73,22 +74,26 @@ export default async function handler(req, res) {
     }
 
     const db = await getDatabase();
-    const folderId = new ObjectId(rawFolderId);
-    const folder = await db.collection('customFolders').findOne(
-      { _id: folderId, userId: user._id },
-      { projection: { _id: 1 } }
-    );
+    const folderId = savingToSidebar ? null : new ObjectId(rawFolderId);
 
-    if (!folder) {
-      return res.status(404).json({ error: 'The selected folder was not found.' });
+    if (folderId) {
+      const folder = await db.collection('customFolders').findOne(
+        { _id: folderId, userId: user._id },
+        { projection: { _id: 1 } }
+      );
+
+      if (!folder) {
+        return res.status(404).json({ error: 'The selected folder was not found.' });
+      }
     }
 
     const palettes = await getPaletteCollection(db);
+    const paletteFilter = { userId: user._id, folderId };
 
     if (req.method === 'GET') {
       const savedPalettes = await palettes
         .find(
-          { userId: user._id, folderId },
+          paletteFilter,
           { projection: { colors: 1, createdAt: 1 } }
         )
         .sort({ createdAt: -1 })

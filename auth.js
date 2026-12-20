@@ -31,7 +31,7 @@ function showLoginDialog() {
 async function refreshAuthentication() {
   try {
     const response = await fetch('/api/auth/me');
-    const data = await response.json();
+    const data = await window.readApiJson(response);
     if (!response.ok) {
       throw new Error(data.error || 'Unable to check sign-in status.');
     }
@@ -54,7 +54,7 @@ async function completeGoogleSignIn(response) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ credential: response.credential })
     });
-    const data = await result.json();
+    const data = await window.readApiJson(result);
     if (!result.ok) {
       throw new Error(data.error || 'Google sign-in failed.');
     }
@@ -79,7 +79,7 @@ window.initializeGoogleIdentity = async function initializeGoogleIdentity() {
   try {
     if (!googleConfigPromise) {
       googleConfigPromise = fetch('/api/auth/config').then(async response => {
-        const data = await response.json();
+        const data = await window.readApiJson(response);
         if (!response.ok) {
           throw new Error(data.error || 'Unable to load Google sign-in settings.');
         }
@@ -121,7 +121,7 @@ loginButton.addEventListener('click', () => {
     loginButton.disabled = true;
     fetch('/api/auth/logout', { method: 'POST' })
       .then(async response => {
-        const data = await response.json();
+        const data = await window.readApiJson(response);
         if (!response.ok) {
           throw new Error(data.error || 'Unable to sign out.');
         }
