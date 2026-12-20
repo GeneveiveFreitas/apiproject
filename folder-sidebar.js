@@ -2,6 +2,11 @@ const folderDrawer = document.getElementById('FolderDrawer');
 const folderSidebar = document.getElementById('FolderSidebar');
 const folderSidebarToggle = document.getElementById('FolderSidebarToggle');
 const folderSidebarContent = document.getElementById('FolderSidebarContent');
+const paletteDrawer = document.getElementById('PaletteDrawer');
+const paletteSidebar = document.getElementById('PaletteSidebar');
+const paletteSidebarToggle = document.getElementById('PaletteSidebarToggle');
+const paletteSidebarContent = document.getElementById('PaletteSidebarContent');
+const paletteLoginPrompt = document.getElementById('PaletteLoginPrompt');
 const addFolderButton = document.getElementById('AddFolderButton');
 const addFolderIcon = document.getElementById('AddFolderIcon');
 const addFolderLabel = document.getElementById('AddFolderLabel');
@@ -22,27 +27,51 @@ let folderThumbnailPreviewUrl;
 let savedFolders = [];
 let folderError = '';
 
-function setFolderDrawerOpen(open) {
-  folderDrawer.classList.toggle('is-collapsed', !open);
-  folderSidebar.setAttribute('aria-hidden', String(!open));
-  folderSidebar.inert = !open;
-  folderSidebarToggle.setAttribute('aria-expanded', String(open));
-  folderSidebarToggle.setAttribute(
-    'aria-label',
-    open ? 'Close folders and palettes menu' : 'Open folders and palettes menu'
-  );
+function setDrawerState(drawer, sidebar, toggle, open, label) {
+  drawer.classList.toggle('is-collapsed', !open);
+  sidebar.setAttribute('aria-hidden', String(!open));
+  sidebar.inert = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', `${open ? 'Close' : 'Open'} ${label} sidebar`);
 }
 
-setFolderDrawerOpen(false);
+function setActiveDrawer(activeDrawer) {
+  const foldersOpen = activeDrawer === 'folders';
+  const palettesOpen = activeDrawer === 'palettes';
 
-folderSidebarToggle.addEventListener('click', () => {
-  setFolderDrawerOpen(folderDrawer.classList.contains('is-collapsed'));
+  setDrawerState(folderDrawer, folderSidebar, folderSidebarToggle, foldersOpen, 'folders');
+  setDrawerState(paletteDrawer, paletteSidebar, paletteSidebarToggle, palettesOpen, 'palettes');
+  folderDrawer.classList.toggle('is-suppressed', palettesOpen);
+  paletteDrawer.classList.toggle('is-suppressed', foldersOpen);
+  folderSidebarToggle.hidden = palettesOpen;
+  paletteSidebarToggle.hidden = foldersOpen;
+}
+
+function toggleDrawer(name) {
+  const drawer = name === 'folders' ? folderDrawer : paletteDrawer;
+  const isOpen = !drawer.classList.contains('is-collapsed');
+  setActiveDrawer(isOpen ? null : name);
+}
+
+setActiveDrawer(null);
+
+folderSidebarToggle.addEventListener('click', () => toggleDrawer('folders'));
+paletteSidebarToggle.addEventListener('click', () => toggleDrawer('palettes'));
+document.getElementById('PaletteSidebarLoginButton').addEventListener('click', () => {
+  window.showLoginDialog();
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !folderDrawer.classList.contains('is-collapsed')) {
-    setFolderDrawerOpen(false);
-    folderSidebarToggle.focus();
+  if (event.key !== 'Escape') return;
+
+  const activeDrawer = !folderDrawer.classList.contains('is-collapsed')
+    ? 'folders'
+    : !paletteDrawer.classList.contains('is-collapsed')
+      ? 'palettes'
+      : null;
+  if (activeDrawer) {
+    setActiveDrawer(null);
+    (activeDrawer === 'folders' ? folderSidebarToggle : paletteSidebarToggle).focus();
   }
 });
 
@@ -104,9 +133,12 @@ function renderFolders() {
 }
 
 async function loadFolderPalettes(folder) {
+  rootPaletteSection.hidden = true;
   folderPaletteView.hidden = false;
   folderPaletteHeading.textContent = `Palettes in ${folder.name}`;
   savedPaletteList.textContent = 'Loading palettes...';
+  setActiveDrawer('palettes');
+  paletteSidebarToggle.focus();
 
   try {
     const query = new URLSearchParams({ folderId: folder.id });
@@ -174,15 +206,22 @@ function renderPaletteCards(target, palettes, emptyMessageText) {
   });
 }
 
-async function loadRootPalettes() {
+async function loadRootPalettes({ openDrawer = false } = {}) {
   if (!window.currentUser) {
     rootPaletteSection.hidden = true;
     rootPaletteList.replaceChildren();
+    paletteLoginPrompt.hidden = false;
     return;
   }
 
+  paletteLoginPrompt.hidden = true;
   rootPaletteSection.hidden = false;
+  folderPaletteView.hidden = true;
   rootPaletteList.textContent = 'Loading palettes...';
+  if (openDrawer) {
+    setActiveDrawer('palettes');
+    paletteSidebarToggle.focus();
+  }
 
   try {
     const response = await fetch('/api/palettes');
@@ -374,6 +413,9 @@ window.addEventListener('authchange', event => {
   addFolderLabel.textContent = user ? 'New Folder' : 'Log In';
   addFolderIcon.hidden = !user;
   folderSidebarContent.classList.toggle('is-logged-out', !user);
+  paletteSidebarContent.classList.toggle('is-logged-out', !user);
+  paletteLoginPrompt.hidden = Boolean(user);
+  setActiveDrawer(null);
 
   if (!user) {
     savedFolders = [];
@@ -392,6 +434,7 @@ window.addEventListener('authchange', event => {
 
 document.getElementById('CloseFolderPaletteButton').addEventListener('click', () => {
   folderPaletteView.hidden = true;
+  rootPaletteSection.hidden = false;
 });
 
 window.folderMenu = {

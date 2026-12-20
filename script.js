@@ -256,7 +256,7 @@ async function savePalette(folderId = null) {
     if (folder) {
       await folderMenu.loadFolderPalettes(folder);
     } else {
-      await folderMenu.loadRootPalettes();
+      await folderMenu.loadRootPalettes({ openDrawer: true });
     }
   } catch (error) {
     paletteSaveStatus.textContent = error instanceof Error
@@ -344,11 +344,9 @@ fileInput.addEventListener('change', async () => {
 
       swatch.addEventListener('click', async () => {
         const overlayColor = document.getElementById('overlayColor');
-        const overlayName = document.getElementById('overlayName');
         const overlayCode = document.getElementById('overlayCode');
 
         overlayColor.style.backgroundColor = code;
-        overlayName.textContent = name;
         overlayCode.textContent = '';
         colorOverlay.classList.add('active');
 

@@ -28,32 +28,57 @@
             aria-expanded="false"
             aria-controls="FolderSidebar">
             <span class="folder-sidebar-toggle-arrow" aria-hidden="true">‹</span>
-            <span class="folder-sidebar-toggle-label">Folders &amp; Palettes</span>
+            <span class="folder-sidebar-toggle-label">Folders</span>
         </button>
-        <aside id="FolderSidebar" class="folder-sidebar" aria-label="Custom folders" aria-hidden="true" inert>
+        <aside id="FolderSidebar" class="folder-sidebar" aria-label="Folders" aria-hidden="true" inert>
             <div class="folder-sidebar-heading">
-                <h2 id="folderHeading">Custom Folders</h2>
+                <h2 id="folderHeading">Folders</h2>
             </div>
             <div id="FolderSidebarContent" class="folder-sidebar-content is-logged-out">
                 <section class="folder-section" aria-labelledby="folderHeading">
                     <div class="folder-header">
-                        <button type="button" id="AddFolderButton" class="add-folder-button">
-                            <span id="AddFolderIcon" aria-hidden="true" hidden>+</span>
-                            <span id="AddFolderLabel">Log In</span>
-                        </button>
+                        <div class="folder-login-box">
+                            <button type="button" id="AddFolderButton" class="add-folder-button">
+                                <span id="AddFolderIcon" aria-hidden="true" hidden>+</span>
+                                <span id="AddFolderLabel">Log In</span>
+                            </button>
+                        </div>
                     </div>
                     <div id="FolderList" class="folder-list"></div>
-                    <section id="RootPaletteSection" class="sidebar-root-palettes" aria-labelledby="RootPaletteHeading" hidden>
-                        <h3 id="RootPaletteHeading">Saved to sidebar</h3>
-                        <div id="RootPaletteList" class="saved-palette-list"></div>
-                    </section>
-                    <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
-                        <div class="folder-palette-heading">
-                            <h3 id="FolderPaletteHeading"></h3>
-                            <button type="button" id="CloseFolderPaletteButton">Close</button>
-                        </div>
-                        <div id="SavedPaletteList" class="saved-palette-list"></div>
-                    </section>
+                </section>
+            </div>
+        </aside>
+    </div>
+
+    <div id="PaletteDrawer" class="folder-drawer palette-drawer is-collapsed">
+        <button
+            id="PaletteSidebarToggle"
+            class="folder-sidebar-toggle"
+            type="button"
+            aria-label="Open palettes sidebar"
+            aria-expanded="false"
+            aria-controls="PaletteSidebar">
+            <span class="folder-sidebar-toggle-arrow" aria-hidden="true">‹</span>
+            <span class="folder-sidebar-toggle-label">Palettes</span>
+        </button>
+        <aside id="PaletteSidebar" class="folder-sidebar" aria-label="Palettes" aria-hidden="true" inert>
+            <div class="folder-sidebar-heading">
+                <h2 id="paletteHeading">Palettes</h2>
+            </div>
+            <div id="PaletteSidebarContent" class="folder-sidebar-content palette-sidebar-content is-logged-out">
+                <section id="PaletteLoginPrompt" class="palette-login-prompt" aria-label="Log in to view saved palettes">
+                    <button type="button" id="PaletteSidebarLoginButton" class="palette-action-button">Log In</button>
+                </section>
+                <section id="RootPaletteSection" class="sidebar-root-palettes" aria-labelledby="RootPaletteHeading" hidden>
+                    <h3 id="RootPaletteHeading">Saved to sidebar</h3>
+                    <div id="RootPaletteList" class="saved-palette-list"></div>
+                </section>
+                <section id="FolderPaletteView" class="folder-palette-view" aria-labelledby="FolderPaletteHeading" hidden>
+                    <div class="folder-palette-heading">
+                        <h3 id="FolderPaletteHeading"></h3>
+                        <button type="button" id="CloseFolderPaletteButton">Back to palettes</button>
+                    </div>
+                    <div id="SavedPaletteList" class="saved-palette-list"></div>
                 </section>
             </div>
         </aside>
@@ -82,12 +107,12 @@
                     <output id="AccentColorValue" for="AccentColor">#E89454</output>
                 </label>
                 <label class="color-control" for="BackgroundColor">
-                    <span>Page background</span>
+                    <span>Background</span>
                     <input id="BackgroundColor" type="color" value="#f2f4f8">
                     <output id="BackgroundColorValue" for="BackgroundColor">#F2F4F8</output>
                 </label>
                 <label class="color-control" for="SurfaceColor">
-                    <span>Card and navigation</span>
+                    <span>Navigation</span>
                     <input id="SurfaceColor" type="color" value="#ffffff">
                     <output id="SurfaceColorValue" for="SurfaceColor">#FFFFFF</output>
                 </label>
@@ -103,61 +128,85 @@
                 </p>
             </section>
 
-            <section id="WebsitePreview" class="website-preview" aria-label="Live website color preview">
-                <div class="preview-nav">
-                    <a class="preview-brand" href="#preview">PREVIEW</a>
-                    <nav aria-label="Preview navigation">
-                        <a href="#preview-features">Colors</a>
-                        <a href="#preview-features">Palettes</a>
-                        <button type="button" class="preview-nav-button">Log In</button>
-                    </nav>
-                </div>
+            <div class="color-preview-column">
+                <section id="WebsitePreview" class="website-preview" aria-label="Live website color preview">
+                    <div class="preview-nav">
+                        <a class="preview-brand" href="#preview">PREVIEW</a>
+                        <nav aria-label="Preview navigation">
+                            <a href="#preview-features">Colors</a>
+                            <a href="#preview-features">Palettes</a>
+                            <button type="button" class="preview-nav-button">Log In</button>
+                        </nav>
+                    </div>
 
-                <section class="preview-hero" aria-labelledby="PreviewHeroHeading">
-                    <div class="preview-copy">
-                        <span class="preview-badge">Brightening your day</span>
-                        <h2 id="PreviewHeroHeading">Find a spark of color in every moment.</p>
-                        <div class="preview-actions">
-                            <button type="button" class="preview-primary-button">Saved Palettes</button>
-                            <a class="preview-secondary-link" href="#preview-features">Browse</a>
+                    <section class="preview-hero" aria-labelledby="PreviewHeroHeading">
+                        <div class="preview-copy">
+                            <span class="preview-badge">Brightening your day</span>
+                            <h2 id="PreviewHeroHeading">Find a spark of color in every moment.</p>
+                            <div class="preview-actions">
+                                <button type="button" class="preview-primary-button">Saved Palettes</button>
+                                <a class="preview-secondary-link" href="#preview-features">Browse</a>
+                            </div>
                         </div>
-                    </div>
-                    <div class="preview-art" aria-hidden="true">
-                        <svg class="preview-image-icon" viewBox="0 0 128 96" focusable="false">
-                            <defs>
-                                <clipPath id="previewImageClip">
-                                    <rect x="12" y="12" width="104" height="72" rx="5"/>
-                                </clipPath>
-                            </defs>
-                            <rect x="5" y="5" width="118" height="86" rx="12" fill="var(--preview-surface)"/>
-                            <g clip-path="url(#previewImageClip)">
-                                <circle cx="91" cy="30" r="9" fill="var(--preview-accent)"/>
-                                <path d="M18 74 43 48l18 20 17-22 31 28v6H18z" fill="var(--preview-primary)"/>
-                            </g>
-                            <rect x="5" y="5" width="118" height="86" rx="12"
-                                  fill="none" stroke="var(--preview-text)" stroke-width="4"/>
-                        </svg>
-                    </div>
+                        <div class="preview-art" aria-hidden="true">
+                            <svg class="preview-image-icon" viewBox="0 0 128 96" focusable="false">
+                                <defs>
+                                    <clipPath id="previewImageClip">
+                                        <rect x="12" y="12" width="104" height="72" rx="5"/>
+                                    </clipPath>
+                                </defs>
+                                <rect x="5" y="5" width="118" height="86" rx="12" fill="var(--preview-surface)"/>
+                                <g clip-path="url(#previewImageClip)">
+                                    <circle cx="91" cy="30" r="9" fill="var(--preview-accent)"/>
+                                    <path d="M18 74 43 48l18 20 17-22 31 28v6H18z" fill="var(--preview-primary)"/>
+                                </g>
+                                <rect x="5" y="5" width="118" height="86" rx="12"
+                                      fill="none" stroke="var(--preview-text)" stroke-width="4"/>
+                            </svg>
+                        </div>
+                    </section>
+
+                    <section id="preview-features" class="preview-features" aria-label="Sample content cards">
+                        <article class="preview-feature-card">
+                            <span class="preview-feature-icon" aria-hidden="true">01</span>
+                            <h3>Made to last</h3>
+                            <p>Colors that stand the test of time.</p>
+                        </article>
+                        <article class="preview-feature-card">
+                            <span class="preview-feature-icon" aria-hidden="true">02</span>
+                            <h3>Find your style</h3>
+                            <p>Adding a bit of you into every palette.</p>
+                        </article>
+                        <article class="preview-feature-card">
+                            <span class="preview-feature-icon" aria-hidden="true">03</span>
+                            <h3>Small details</h3>
+                            <p>The small coloring details that make a big difference.</p>
+                        </article>
+                    </section>
                 </section>
 
-                <section id="preview-features" class="preview-features" aria-label="Sample content cards">
-                    <article class="preview-feature-card">
-                        <span class="preview-feature-icon" aria-hidden="true">01</span>
-                        <h3>Made to last</h3>
-                        <p>Colors that stand the test of time.</p>
-                    </article>
-                    <article class="preview-feature-card">
-                        <span class="preview-feature-icon" aria-hidden="true">02</span>
-                        <h3>Find your style</h3>
-                        <p>Adding a bit of you into every palette.</p>
-                    </article>
-                    <article class="preview-feature-card">
-                        <span class="preview-feature-icon" aria-hidden="true">03</span>
-                        <h3>Small details</h3>
-                        <p>The small coloring details that make a big difference.</p>
-                    </article>
+                <section class="contrast-results" aria-labelledby="ContrastResultsHeading">
+                    <header class="color-tester-heading">
+            <p class="eyebrow">accessibility</p>
+            <h1>Contrast Checks</h1>
+            <p>Checks your preview colors for contrast.</p>
+        </header>
+                    </p>
+                    <div class="contrast-results-table-wrap">
+                        <table class="contrast-results-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Color pair</th>
+                                    <th scope="col">Preview</th>
+                                    <th scope="col">Normal Text</th>
+                                    <th scope="col">Large Text</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ContrastResultsList"></tbody>
+                        </table>
+                    </div>
                 </section>
-            </section>
+            </div>
         </div>
     </main>
 
