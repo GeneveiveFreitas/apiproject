@@ -1,5 +1,6 @@
 
 const fileInput = document.getElementById('FileInput');
+const uploadImageLabel = document.getElementById('UploadImageLabel');
 const imagePreview = document.getElementById('ImagePreview');
 const imagePreviewFrame = document.getElementById('ImagePreviewFrame');
 const button = document.getElementById('Button');
@@ -13,8 +14,8 @@ const paletteLoginButton = document.getElementById('PaletteLoginButton');
 const paletteSaveStatus = document.getElementById('PaletteSaveStatus');
 const folderMenu = window.folderMenu;
 let previewUrl;
-let savedFolders = folderMenu.getFolders();
-let folderError = folderMenu.getError();
+let paletteSavedFolders = folderMenu.getFolders();
+let paletteFolderError = folderMenu.getError();
 let currentPalette = [];
 
 function renderFolderOptions() {
@@ -27,34 +28,34 @@ function renderFolderOptions() {
   placeholder.selected = true;
   placeholder.textContent = !window.currentUser
     ? 'Log in to save palettes'
-    : folderError
+    : paletteFolderError
       ? 'Folders could not be loaded'
-      : savedFolders.length
+      : paletteSavedFolders.length
         ? 'Choose a custom folder'
         : 'Create a custom folder first';
   paletteFolderSelect.append(placeholder);
 
-  savedFolders.forEach(folder => {
+  paletteSavedFolders.forEach(folder => {
     const option = document.createElement('option');
     option.value = folder.id;
     option.textContent = folder.name;
     paletteFolderSelect.append(option);
   });
 
-  if (savedFolders.some(folder => folder.id === selectedFolderId)) {
+  if (paletteSavedFolders.some(folder => folder.id === selectedFolderId)) {
     paletteFolderSelect.value = selectedFolderId;
   }
 
   savePaletteButton.disabled =
     currentPalette.length === 0 ||
     !window.currentUser ||
-    savedFolders.length === 0 ||
+    paletteSavedFolders.length === 0 ||
     !paletteFolderSelect.value;
 }
 
 window.addEventListener('folderschange', event => {
-  savedFolders = event.detail.folders;
-  folderError = event.detail.error;
+  paletteSavedFolders = event.detail.folders;
+  paletteFolderError = event.detail.error;
   renderFolderOptions();
 });
 
@@ -76,7 +77,7 @@ paletteSaveForm.addEventListener('submit', async event => {
     return;
   }
 
-  const folder = savedFolders.find(item => item.id === paletteFolderSelect.value);
+  const folder = paletteSavedFolders.find(item => item.id === paletteFolderSelect.value);
   if (!folder || currentPalette.length === 0) return;
 
   savePaletteButton.disabled = true;
@@ -116,6 +117,7 @@ fileInput.addEventListener('change', () => {
   const file = fileInput.files[0];
   if (!file) {
     fileInput.hidden = false;
+    uploadImageLabel.hidden = false;
     button.hidden = true;
     button.disabled = false;
     paletteOutput.hidden = true;
@@ -132,6 +134,7 @@ fileInput.addEventListener('change', () => {
 
   previewUrl = URL.createObjectURL(file);
   fileInput.hidden = true;
+  uploadImageLabel.hidden = true;
   button.hidden = false;
   imagePreview.src = previewUrl;
   imagePreview.hidden = false;

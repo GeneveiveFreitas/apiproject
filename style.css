@@ -3,8 +3,7 @@ button,
 input,
 select,
 textarea,
-#Result,
-#FileInput::file-selector-button {
+#Result {
   font-family: Arial, sans-serif;
 }
 
@@ -684,25 +683,42 @@ h1 {
 }
 
 #FileInput {
-  font-size: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-#FileInput::file-selector-button {
-  font-size: 15px;
+#UploadImageLabel {
+  display: inline-block;
   padding: 10px 18px;
   color: white;
   background: #70c8ff;
-  border: none;
-  outline: none;
   border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
 }
 
 button:hover {
   opacity: 0.8;
 }
 
-#FileInput::file-selector-button:hover {
+#UploadImageLabel:hover {
   background: #132c3b;
+}
+
+#FileInput:focus-visible + #UploadImageLabel {
+  outline: 2px solid #132c3b;
+  outline-offset: 3px;
+}
+
+#UploadImageLabel[hidden] {
+  display: none;
 }
 
 #Button {
